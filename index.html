@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calcul de note d’examen</title>
+    <style>
+        /* 
+         * CSS - Styles Généraux et Mise en page 
+         */
+        :root {
+            --primary-color: #4a90e2;
+            --secondary-color: #50e3c2;
+            --bg-gradient: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            --card-bg: rgba(255, 255, 255, 0.95);
+            --text-color: #333;
+            --error-color: #e74c3c;
+            --success-color: #27ae60;
+            --warning-color: #f39c12;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: var(--bg-gradient);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        /* Container principal (Carte) */
+        .container {
+            background: var(--card-bg);
+            padding: 2.5rem;
+            border-radius: 20px;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.2);
+            width: 100%;
+            max-width: 500px;
+            text-align: center;
+            transition: transform 0.3s ease;
+        }
+
+        .container:hover {
+            transform: translateY(-5px);
+        }
+
+        h1 {
+            color: #1e3c72;
+            margin-bottom: 1.5rem;
+            font-size: 1.8rem;
+            font-weight: 700;
+        }
+
+        /* Zone de saisie */
+        .input-group {
+            margin-bottom: 1.5rem;
+            text-align: left;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+            color: #555;
+        }
+
+        input[type="number"] {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid #ddd;
+            border-radius: 10px;
+            font-size: 1.1rem;
+            transition: border-color 0.3s;
+            outline: none;
+        }
+
+        input[type="number"]:focus {
+            border-color: var(--primary-color);
+        }
+
+        /* Bouton d'action */
+        button {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(to right, #4a90e2, #007mb);
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background 0.3s, transform 0.2s;
+        }
+
+        button:hover {
+            background-color: #357abd;
+            transform: scale(1.02);
+        }
+
+        button:active {
+            transform: scale(0.98);
+        }
+
+        /* Zone des résultats */
+        .results-area {
+            margin-top: 2rem;
+            display: none; /* Masqué par défaut */
+            animation: fadeIn 0.5s ease-in-out;
+        }
+
+        .result-card {
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 1rem;
+            border-left: 5px solid;
+            text-align: left;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+        }
+
+        .card-seuil {
+            background-color: #fff3cd;
+            border-color: var(--warning-color);
+        }
+
+        .card-valide {
+            background-color: #d4edda;
+            border-color: var(--success-color);
+        }
+
+        .card-impossible {
+            background-color: #f8d7da;
+            border-color: var(--error-color);
+        }
+
+        .result-title {
+            font-weight: bold;
+            font-size: 1.1rem;
+            margin-bottom: 5px;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .result-score {
+            font-size: 1.5rem;
+            font-weight: 800;
+        }
+
+        .message {
+            font-size: 0.9rem;
+            margin-top: 5px;
+            font-style: italic;
+        }
+
+        /* Footer professionnel avec effet lumineux */
+        .footer {
+            margin-top: 3rem;
+            text-align: center;
+            font-size: 0.9rem;
+            color: rgba(255, 255, 255, 0.8);
+            letter-spacing: 1px;
+        }
+
+        .developer-name {
+            display: inline-block;
+            font-weight: bold;
+            color: #fff;
+            text-transform: uppercase;
+            animation: glow 2s ease-in-out infinite alternate;
+        }
+
+        /* Animations */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes glow {
+            from {
+                text-shadow: 0 0 5px #fff, 0 0 10px #4a90e2;
+            }
+            to {
+                text-shadow: 0 0 10px #fff, 0 0 20px #4a90e2, 0 0 30px #00d2ff;
+            }
+        }
+
+        /* Responsiveness */
+        @media (max-width: 480px) {
+            .container {
+                padding: 1.5rem;
+            }
+            h1 {
+                font-size: 1.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h1>🎓 Calcul de Note d’Examen</h1>
+        
+        <div class="input-group">
+            <label for="devoir">Entrez votre note de Devoir (/20) :</label>
+            <input type="number" id="devoir" placeholder="Ex: 12.5" min="0" max="20" step="0.25">
+        </div>
+
+        <button onclick="calculerNotes()">Calculer mes Objectifs</button>
+
+        <div id="results" class="results-area">
+            <!-- Les résultats seront injectés ici via JS -->
+        </div>
+    </div>
+
+    <div class="footer">
+        Développé par <span class="developer-name">Mohamed Dah Agove</span>
+    </div>
+
+    <script>
+        /**
+         * Fonction principale de calcul
+         */
+        function calculerNotes() {
+            // Récupération de la note de devoir
+            const devoirInput = document.getElementById('devoir');
+            const resultsDiv = document.getElementById('results');
+            let devoir = parseFloat(devoirInput.value);
+
+            // Validation de l'entrée
+            if (isNaN(devoir) || devoir < 0 || devoir > 20) {
+                alert("Veuillez entrer une note de devoir valide entre 0 et 20.");
+                return;
+            }
+
+            // Constantes de calcul
+            const COEFF_DEVOIR = 0.4;
+            const COEFF_EXAMEN = 0.6;
+            
+            // Calcul de la part de note déjà acquise (Note Devoir * 0.4)
+            let pointsAcquis = devoir * COEFF_DEVOIR;
+
+            // Fonction helper pour calculer la note d'examen nécessaire
+            // Formule : (Cible - PointsAcquis) / CoeffExamen
+            function getRequiredExamScore(target) {
+                return (target - pointsAcquis) / COEFF_EXAMEN;
+            }
+
+            // Calculs pour les objectifs
+            let notePourSeuil = getRequiredExamScore(5);
+            let notePourValidation = getRequiredExamScore(10);
+
+            // Génération du HTML des résultats
+            let htmlContent = '';
+
+            // --- Bloc 1 : Le Seuil (5/20) ---
+            htmlContent += generateResultCard(
+                "Objectif : Seuil (5/20)", 
+                notePourSeuil, 
+                "Pour éviter la note éliminatoire.",
+                "seuil"
+            );
+
+            // --- Bloc 2 : Validation (10/20) ---
+            htmlContent += generateResultCard(
+                "Objectif : Validation (10/20)", 
+                notePourValidation, 
+                "Pour valider la matière.",
+                "valide"
+            );
+
+            // Affichage
+            resultsDiv.innerHTML = htmlContent;
+            resultsDiv.style.display = 'block';
+        }
+
+        /**
+         * Fonction pour générer le HTML d'une carte de résultat
+         * Gère les cas "Impossible", "Déjà acquis" et "Note à obtenir"
+         */
+        function generateResultCard(title, score, description, type) {
+            let scoreDisplay = "";
+            let message = "";
+            let cardClass = "";
+
+            if (score > 20) {
+                // Cas Impossible
+                scoreDisplay = "> 20";
+                message = "Impossible mathématiquement d'atteindre ce seuil avec cette note de devoir.";
+                cardClass = "card-impossible";
+            } else if (score <= 0) {
+                // Cas Déjà acquis
+                scoreDisplay = "Acquis !";
+                message = "Bravo ! Votre note de devoir suffit déjà.";
+                cardClass = "card-valide";
+            } else {
+                // Cas Normal
+                scoreDisplay = score.toFixed(2) + " / 20";
+                cardClass = (type === 'seuil') ? 'card-seuil' : 'card-valide';
+                
+                // Messages d'encouragement dynamiques
+                if (score < 5) message = "C'est dans la poche ! Un petit effort.";
+                else if (score < 10) message = "C'est tout à fait jouable ! Courage.";
+                else if (score < 15) message = "Il faudra bien réviser, vous pouvez le faire !";
+                else message = "Défi relevé ? Donnez tout ce que vous avez !";
+            }
+
+            return `
+                <div class="result-card ${cardClass}">
+                    <div class="result-title">
+                        <span>${title}</span>
+                    </div>
+                    <div class="result-score">${scoreDisplay}</div>
+                    <div class="message">${message}</div>
+                    <div style="font-size:0.8rem; margin-top:5px; opacity:0.7;">${description}</div>
+                </div>
+            `;
+        }
+
+        // Ajout d'écouteur pour valider avec la touche "Entrée"
+        document.getElementById('devoir').addEventListener('keypress', function (e) {
+            if (e.key === 'Enter') {
+                calculerNotes();
+            }
+        });
+    </script>
+</body>
+</html>
